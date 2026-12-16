@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Hospital Portal — CareBridge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/portal.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Official Top Bar -->
+  <div class="gov-top-bar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div><i class="fas fa-user-md text-warning me-2"></i> Empaneled Hospital & Doctor Medical Verification Portal</div>
+      <div>Helpline: 1800-11-CARE (2273)</div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-carebridge sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <div class="brand-emblem">CB</div>
+        <div class="brand-text">
+          <h1>CAREBRIDGE</h1>
+          <p>Verified Medical Assistance Portal</p>
+        </div>
+      </a>
+      <div id="userNavSection" class="ms-auto"></div>
+    </div>
+  </nav>
+
+  <div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3 class="fw-bold text-navy mb-1"><i class="fas fa-stethoscope text-primary me-2"></i> Doctor Medical Verification Queue</h3>
+        <p class="text-muted mb-0">Confirm patient diagnosis, treatment procedures, and estimated treatment costs for pending cases.</p>
+      </div>
+      <span class="badge bg-navy px-3 py-2 fs-6">Empaneled Medical Board</span>
+    </div>
+
+    <div class="gov-card p-4">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-dark" style="background:var(--cb-navy);">
+            <tr>
+              <th>Case ID</th>
+              <th>Patient</th>
+              <th>Disease Condition</th>
+              <th>Estimated Cost</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody id="doctorCasesBody">
+            <!-- Dynamic data -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Doctor Verification Modal -->
+  <div class="modal fade" id="docVerifyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white">
+          <h5 class="modal-title fw-bold"><i class="fas fa-user-check text-warning me-2"></i> Doctor Verification Sign-Off</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <input type="hidden" id="modalAppId">
+          <div class="p-3 bg-light rounded border mb-4">
+            <h6 class="fw-bold text-navy" id="modalCaseTitle">Case Details</h6>
+            <p class="fs-7 text-muted mb-1" id="modalDiagnosis"></p>
+            <p class="fs-7 text-dark mb-0" id="modalTreatment"></p>
+          </div>
+
+          <form id="docVerifyForm">
+            <h6 class="fw-bold text-navy mb-3"><i class="fas fa-tasks me-2"></i> Verification Checklist:</h6>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="chkDiag" required>
+              <label class="form-check-label fw-semibold" for="chkDiag">Diagnosis Verified (Confirmed pathology report & medical history)</label>
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" id="chkTreat" required>
+              <label class="form-check-label fw-semibold" for="chkTreat">Treatment Plan Verified (Confirmed surgery, chemotherapy, or procedure)</label>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="chkCost" required>
+              <label class="form-check-label fw-semibold" for="chkCost">Estimated Treatment Cost Verified (Aligned with hospital billing guidelines)</label>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">Doctor Verification Remarks</label>
+              <textarea id="docRemarks" class="form-control" rows="3" placeholder="Enter clinical remarks or medical board confirmation notes..." required></textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" onclick="submitDocDecision('APPROVED')" class="btn btn-success flex-fill fw-bold"><i class="fas fa-check-circle me-1"></i> Verify & Sign-Off Case</button>
+              <button type="button" onclick="submitDocDecision('MORE_INFO_REQUIRED')" class="btn btn-warning flex-fill fw-bold"><i class="fas fa-question-circle me-1"></i> Request More Proofs</button>
+              <button type="button" onclick="submitDocDecision('REJECTED')" class="btn btn-danger flex-fill fw-bold"><i class="fas fa-times-circle me-1"></i> Reject Case</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = getUser();
+      if (!user || (user.role !== 'ROLE_DOCTOR' && user.role !== 'ROLE_ADMIN' && user.role !== 'ROLE_SUPER_ADMIN')) {
+        alert('Access restricted to Empaneled Doctors & Admins.');
+        window.location.href = 'login.html';
+        return;
+      }
+      loadDoctorQueue();
+    });
+
+    async function loadDoctorQueue() {
+      try {
+        const res = await fetch('/api/doctor/pending-cases', { headers: getAuthHeaders() });
+        const data = await res.json();
+        const tbody = document.getElementById('doctorCasesBody');
+
+        if (data.success && data.data.length > 0) {
+          tbody.innerHTML = data.data.map(c => `
+            <tr>
+              <td><span class="badge bg-navy fs-7">${c.caseNumber}</span></td>
+              <td class="fw-bold">${c.patient ? c.patient.user.fullName : 'Patient'}</td>
+              <td>${c.diseaseName}</td>
+              <td class="fw-bold text-success">${formatINR(c.estimatedCost)}</td>
+              <td><span class="badge bg-warning text-dark">${c.status}</span></td>
+              <td class="text-end">
+                <button class="btn btn-gov-gold btn-sm fw-bold" onclick="openVerifyModal(${c.id}, '${c.caseNumber}', '${c.diseaseName}', '${c.diagnosisDetails || ''}', '${c.treatmentRequired || ''}')">
+                  <i class="fas fa-stethoscope me-1"></i> Review & Sign-Off
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">No pending cases in doctor verification queue.</td></tr>`;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function openVerifyModal(id, caseNo, disease, diag, treat) {
+      document.getElementById('modalAppId').value = id;
+      document.getElementById('modalCaseTitle').innerText = `${caseNo} - ${disease}`;
+      document.getElementById('modalDiagnosis').innerText = 'Diagnosis: ' + diag;
+      document.getElementById('modalTreatment').innerText = 'Treatment Required: ' + treat;
+      new bootstrap.Modal(document.getElementById('docVerifyModal')).show();
+    }
+
+    async function submitDocDecision(decision) {
+      const appId = document.getElementById('modalAppId').value;
+      const diagnosisVerified = document.getElementById('chkDiag').checked;
+      const treatmentVerified = document.getElementById('chkTreat').checked;
+      const costVerified = document.getElementById('chkCost').checked;
+      const remarks = document.getElementById('docRemarks').value.trim();
+
+      if (!remarks) {
+        alert('Please enter doctor remarks.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/doctor/verify/${appId}`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ diagnosisVerified, treatmentVerified, costVerified, remarks, decision })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('Doctor verification decision submitted successfully!');
+          bootstrap.Modal.getInstance(document.getElementById('docVerifyModal')).hide();
+          loadDoctorQueue();
+        } else {
+          alert('Verification failed: ' + data.message);
+        }
+      } catch (err) {
+        alert('Network error during verification.');
+      }
+    }
+  </script>
+</body>
+</html>

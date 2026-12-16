@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verified Case Details — CareBridge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/portal.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Official Top Bar -->
+  <div class="gov-top-bar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div><i class="fas fa-shield-check text-warning me-2"></i> Official Verified Medical Campaign</div>
+      <div>Helpline: 1800-11-CARE (2273)</div>
+    </div>
+  </div>
+
+  <!-- Header Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-carebridge sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <div class="brand-emblem">CB</div>
+        <div class="brand-text">
+          <h1>CAREBRIDGE</h1>
+          <p>Verified Medical Assistance Portal</p>
+        </div>
+      </a>
+      <div id="userNavSection" class="ms-auto"></div>
+    </div>
+  </nav>
+
+  <div class="container py-5" id="campaignDetailContainer">
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="text-muted mt-2">Loading verified campaign details...</p>
+    </div>
+  </div>
+
+  <!-- Donate Modal -->
+  <div class="modal fade" id="donateModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white">
+          <h5 class="modal-title fw-bold"><i class="fas fa-hand-holding-heart text-warning me-2"></i> Secure Medical Assistance Donation</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="donationForm">
+            <input type="hidden" id="modalCampaignId">
+            <input type="hidden" id="modalCaseNo">
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">Select or Enter Amount (₹)</label>
+              <div class="btn-group w-100 mb-2" role="group">
+                <button type="button" class="btn btn-outline-navy btn-amount" onclick="setAmount(500)">₹500</button>
+                <button type="button" class="btn btn-outline-navy btn-amount" onclick="setAmount(1000)">₹1,000</button>
+                <button type="button" class="btn btn-outline-navy btn-amount" onclick="setAmount(5000)">₹5,000</button>
+                <button type="button" class="btn btn-outline-navy btn-amount" onclick="setAmount(10000)">₹10,000</button>
+              </div>
+              <input type="number" id="donAmount" class="form-control form-control-lg" placeholder="Enter custom amount" min="50" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">Payment Gateway Method</label>
+              <select id="paymentMethod" class="form-select">
+                <option value="MOCK_UPI">UPI / QR Payment (Instant Verified)</option>
+                <option value="MOCK_CARD">Credit / Debit Card Gateway</option>
+                <option value="NETBANKING">Internet Banking</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold">Donor Identity Preference</label>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="isAnonymous">
+                <label class="form-check-label" for="isAnonymous">Make my donation anonymous on public leaderboards</label>
+              </div>
+            </div>
+
+            <div class="p-3 bg-light rounded mb-3 fs-7">
+              <i class="fas fa-lock text-success me-1"></i> 100% of funds raised are disbursed directly to empaneled hospital accounting.
+            </div>
+
+            <button type="submit" class="btn btn-gov-gold btn-lg w-100 fw-bold"><i class="fas fa-check-circle me-1"></i> Proceed to Pay & Get Receipt</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const campaignId = urlParams.get('id');
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (campaignId) loadDetail(campaignId);
+    });
+
+    function setAmount(val) {
+      document.getElementById('donAmount').value = val;
+    }
+
+    async function loadDetail(id) {
+      try {
+        const res = await fetch(`/api/campaigns/${id}`);
+        const data = await res.json();
+        const container = document.getElementById('campaignDetailContainer');
+
+        if (data.success) {
+          const c = data.data;
+          const app = c.application;
+          const pct = Math.min(Math.round((c.collectedAmount / c.requiredAmount) * 100), 100);
+
+          container.innerHTML = `
+            <div class="row g-4">
+              <div class="col-lg-8">
+                <div class="gov-card p-4 mb-4">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge-verified"><i class="fas fa-shield-check me-1"></i> VERIFIED MEDICAL CASE</span>
+                    <span class="badge bg-danger">${app.emergencyLevel || 'CRITICAL'} EMERGENCY</span>
+                  </div>
+
+                  <h2 class="fw-bold text-navy mb-2">${app.diseaseName}</h2>
+                  <p class="text-muted fs-6 mb-3"><i class="fas fa-hospital text-primary me-2"></i> ${app.hospital ? app.hospital.name : 'Empaneled Hospital'} | Doctor: ${app.doctor ? app.doctor.user.fullName : 'Hospital Senior Board'}</p>
+
+                  <hr>
+
+                  <h5 class="fw-bold text-navy mb-2"><i class="fas fa-stethoscope me-2 text-primary"></i> Medical Diagnosis & Treatment Requirement</h5>
+                  <p class="text-dark mb-4">${app.diagnosisDetails || app.treatmentDescription}</p>
+
+                  <h5 class="fw-bold text-navy mb-2"><i class="fas fa-heart text-danger me-2"></i> Patient Story & Financial Need</h5>
+                  <p class="text-dark mb-4">${app.patientStory || 'No additional notes provided.'}</p>
+
+                  <div class="p-3 bg-light rounded border mb-4">
+                    <h6 class="fw-bold text-navy mb-2"><i class="fas fa-file-invoice-dollar me-2 text-success"></i> Hospital Financial Estimate Breakdown</h6>
+                    <div class="row text-center">
+                      <div class="col-4">
+                        <small class="text-muted">Total Estimated Cost</small>
+                        <h6 class="fw-bold text-navy">${formatINR(app.estimatedCost)}</h6>
+                      </div>
+                      <div class="col-4">
+                        <small class="text-muted">Amount Already Paid</small>
+                        <h6 class="fw-bold text-success">${formatINR(app.amountAlreadyPaid)}</h6>
+                      </div>
+                      <div class="col-4">
+                        <small class="text-muted">Funding Goal</small>
+                        <h6 class="fw-bold text-danger">${formatINR(c.requiredAmount)}</h6>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-4">
+                <div class="gov-card p-4 sticky-top" style="top:90px;">
+                  <h4 class="fw-bold text-navy mb-2">Support Case</h4>
+                  <p class="text-muted fs-7 mb-3">Case ID: <code>${app.caseNumber}</code></p>
+
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between fw-bold fs-6 mb-1">
+                      <span class="text-success">${formatINR(c.collectedAmount)}</span>
+                      <span class="text-muted">${pct}% Funded</span>
+                    </div>
+                    <div class="progress progress-gov mb-2">
+                      <div class="progress-bar progress-bar-gov" style="width: ${pct}%"></div>
+                    </div>
+                    <small class="text-muted">Goal of ${formatINR(c.requiredAmount)} (${c.donorCount} Donors)</small>
+                  </div>
+
+                  <button class="btn btn-gov-gold btn-lg w-100 fw-bold mb-3" onclick="openDonateModal(${c.id}, '${app.caseNumber}')">
+                    <i class="fas fa-heart me-1"></i> DONATE NOW
+                  </button>
+
+                  <div class="border-top pt-3 fs-7 text-muted">
+                    <p class="mb-1"><i class="fas fa-check-circle text-success me-1"></i> Medical Record Verified</p>
+                    <p class="mb-1"><i class="fas fa-check-circle text-success me-1"></i> Hospital Sign-Off Completed</p>
+                    <p class="mb-0"><i class="fas fa-check-circle text-success me-1"></i> AI Risk Score: Low</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function openDonateModal(id, caseNo) {
+      document.getElementById('modalCampaignId').value = id;
+      document.getElementById('modalCaseNo').value = caseNo;
+      new bootstrap.Modal(document.getElementById('donateModal')).show();
+    }
+
+    document.getElementById('donationForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const campaignId = document.getElementById('modalCampaignId').value;
+      const caseNo = document.getElementById('modalCaseNo').value;
+      const amount = parseFloat(document.getElementById('donAmount').value);
+      const paymentMethod = document.getElementById('paymentMethod').value;
+      const isAnonymous = document.getElementById('isAnonymous').checked;
+
+      try {
+        const res = await fetch('/api/donations/donate', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ campaignId, amount, paymentMethod, isAnonymous })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          bootstrap.Modal.getInstance(document.getElementById('donateModal')).hide();
+          const donation = data.data;
+          alert('Donation Successful! Opening your official receipt...');
+          downloadDonationReceipt(donation.transactionId, donation.donationNumber, caseNo, amount, donation.donationDate, isAnonymous ? 'Anonymous Donor' : 'Generous Donor');
+          loadDetail(campaignId);
+        } else {
+          alert('Donation Error: ' + data.message);
+        }
+      } catch (err) {
+        alert('Payment processing failed');
+      }
+    });
+  </script>
+</body>
+</html>

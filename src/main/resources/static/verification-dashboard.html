@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification Officer Workspace — CareBridge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/portal.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Official Top Bar -->
+  <div class="gov-top-bar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div><i class="fas fa-shield-alt text-warning me-2"></i> Verification Officer Identity & Anti-Fraud Workspace</div>
+      <div>Helpline: 1800-11-CARE (2273)</div>
+    </div>
+  </div>
+
+  <!-- Header Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-carebridge sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <div class="brand-emblem">CB</div>
+        <div class="brand-text">
+          <h1>CAREBRIDGE</h1>
+          <p>Verified Medical Assistance Portal</p>
+        </div>
+      </a>
+      <div id="userNavSection" class="ms-auto"></div>
+    </div>
+  </nav>
+
+  <div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3 class="fw-bold text-navy mb-1"><i class="fas fa-user-shield text-warning me-2"></i> Verification Officer Review Desk</h3>
+        <p class="text-muted mb-0">Evaluate patient government identities, medical proof completeness, and AI fraud risk scores.</p>
+      </div>
+      <span class="badge bg-warning text-dark px-3 py-2 fs-6">Anti-Fraud Protocol Active</span>
+    </div>
+
+    <div class="gov-card p-4 mb-4">
+      <h5 class="fw-bold text-navy mb-3"><i class="fas fa-tasks text-primary me-2"></i> Pending Applications Risk & Verification Review</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-dark" style="background:var(--cb-navy);">
+            <tr>
+              <th>Case ID</th>
+              <th>Patient</th>
+              <th>Gov ID</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="verifierQueueBody">
+            <!-- Dynamic data -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Officer Review Modal -->
+  <div class="modal fade" id="officerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-navy text-white">
+          <h5 class="modal-title fw-bold"><i class="fas fa-user-shield text-warning me-2"></i> Officer Case Evaluation</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <input type="hidden" id="officerAppId">
+
+          <div class="notice-banner p-3 mb-4" id="aiRiskBanner">
+            <i class="fas fa-robot text-primary fs-4 me-2"></i>
+            <div>
+              <strong class="text-navy">AI Risk Assessment Engine:</strong>
+              <div id="aiRiskText" class="fs-7 text-dark">Calculating...</div>
+            </div>
+          </div>
+
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="chkOfficerGovId" required>
+            <label class="form-check-label fw-semibold" for="chkOfficerGovId">Government Identity Proof Verified (Aadhaar / Voter / Passport)</label>
+          </div>
+
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="chkOfficerDocs" required>
+            <label class="form-check-label fw-semibold" for="chkOfficerDocs">Medical Proofs & Financial Hardship Authenticated</label>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Officer Remarks & Assessment Summary</label>
+            <textarea id="officerRemarks" class="form-control" rows="3" placeholder="Enter findings from identity check or risk audit..." required></textarea>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="button" onclick="submitOfficerDecision('APPROVED')" class="btn btn-success flex-fill fw-bold"><i class="fas fa-check-circle me-1"></i> Recommend Admin Approval</button>
+            <button type="button" onclick="submitOfficerDecision('MORE_INFO_REQUIRED')" class="btn btn-warning flex-fill fw-bold"><i class="fas fa-question-circle me-1"></i> Request More Docs</button>
+            <button type="button" onclick="submitOfficerDecision('REJECTED')" class="btn btn-danger flex-fill fw-bold"><i class="fas fa-ban me-1"></i> Flag & Reject</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = getUser();
+      if (!user || (user.role !== 'ROLE_VERIFICATION_OFFICER' && user.role !== 'ROLE_ADMIN' && user.role !== 'ROLE_SUPER_ADMIN')) {
+        alert('Access restricted to Verification Officers & Admins.');
+        window.location.href = 'login.html';
+        return;
+      }
+      loadVerifierQueue();
+    });
+
+    async function loadVerifierQueue() {
+      try {
+        const res = await fetch('/api/verification/pending', { headers: getAuthHeaders() });
+        const data = await res.json();
+        const tbody = document.getElementById('verifierQueueBody');
+
+        if (data.success && data.data.length > 0) {
+          tbody.innerHTML = data.data.map(c => `
+            <tr>
+              <td><span class="badge bg-navy">${c.caseNumber}</span></td>
+              <td class="fw-bold">${c.patient ? c.patient.user.fullName : 'Patient'}</td>
+              <td><code>${c.patient ? (c.patient.govIdNumber || 'Aadhaar Verified') : 'ID Pending'}</code></td>
+              <td><span class="badge bg-primary">${c.status}</span></td>
+              <td>
+                <button class="btn btn-gov-gold btn-sm fw-bold" onclick="openOfficerModal(${c.id}, '${c.caseNumber}')">
+                  <i class="fas fa-search me-1"></i> Review & Audit
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No pending applications for officer review.</td></tr>`;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function openOfficerModal(id, caseNo) {
+      document.getElementById('officerAppId').value = id;
+
+      try {
+        const res = await fetch(`/api/verification/reassess-risk/${id}`, { headers: getAuthHeaders() });
+        const data = await res.json();
+        if (data.success) {
+          const r = data.data;
+          document.getElementById('aiRiskText').innerHTML = `
+            <strong>Risk Score: ${r.riskScore}/100 (${r.riskLevel})</strong> — Recommendation: <code>${r.aiRecommendation}</code><br>
+            <small class="text-muted">${r.riskSummary || 'No anomaly flags detected.'}</small>
+          `;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      new bootstrap.Modal(document.getElementById('officerModal')).show();
+    }
+
+    async function submitOfficerDecision(decision) {
+      const appId = document.getElementById('officerAppId').value;
+      const identityVerified = document.getElementById('chkOfficerGovId').checked;
+      const remarks = document.getElementById('officerRemarks').value.trim();
+
+      if (!remarks) {
+        alert('Please enter officer remarks.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/verification/review/${appId}`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ identityVerified, diagnosisVerified: true, treatmentVerified: true, costVerified: true, remarks, decision })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('Officer review decision submitted!');
+          bootstrap.Modal.getInstance(document.getElementById('officerModal')).hide();
+          loadVerifierQueue();
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (err) {
+        alert('Submission failed.');
+      }
+    }
+  </script>
+</body>
+</html>

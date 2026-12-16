@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Sign In — CareBridge</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/portal.css" rel="stylesheet">
+</head>
+<body class="bg-slate">
+
+  <!-- Header -->
+  <nav class="navbar navbar-carebridge">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <div class="brand-emblem">CB</div>
+        <div class="brand-text">
+          <h1>CAREBRIDGE</h1>
+          <p>Verified Medical Assistance Portal</p>
+        </div>
+      </a>
+    </div>
+  </nav>
+
+  <div class="container py-5">
+    <div class="max-w-700 mx-auto" style="max-width: 480px;">
+      <div class="gov-card p-4 shadow-lg border-0" style="border-top: 4px solid var(--cb-navy) !important;">
+        <div class="text-center mb-4">
+          <div class="brand-emblem mx-auto mb-2" style="width:50px; height:50px; font-size:1.6rem;">CB</div>
+          <h4 class="fw-bold text-navy">Portal Sign In</h4>
+          <p class="text-muted fs-7">Access your Patient, Doctor, Officer, or Admin account</p>
+        </div>
+
+        <div id="loginAlert" class="alert alert-danger" style="display: none;"></div>
+
+        <form id="loginForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Official Email Address</label>
+            <input type="email" id="loginEmail" class="form-control form-control-lg" placeholder="name@domain.com" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Account Password</label>
+            <input type="password" id="loginPassword" class="form-control form-control-lg" placeholder="••••••••" required>
+          </div>
+
+          <div class="mb-3 p-3 bg-light rounded border text-center">
+            <label class="form-label fw-bold mb-1 fs-7">Anti-Bot CAPTCHA Verification</label>
+            <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+              <span class="badge bg-navy fs-6 px-3 py-2" id="captchaText">7 + 5 = ?</span>
+            </div>
+            <input type="number" id="captchaAnswer" class="form-control text-center mx-auto" style="max-width: 160px;" placeholder="Answer" required>
+          </div>
+
+          <button type="submit" class="btn btn-gov-primary btn-lg w-100 fw-bold mb-3"><i class="fas fa-lock me-1"></i> Secure Sign In</button>
+        </form>
+
+        <div class="text-center border-top pt-3 fs-7">
+          <p class="mb-1 text-muted">Don't have an account?</p>
+          <a href="register.html" class="fw-bold text-navy">Register as Patient or Donor</a>
+        </div>
+
+        <div class="mt-4 p-3 bg-light rounded fs-7 border">
+          <div class="fw-bold text-navy mb-1"><i class="fas fa-key me-1"></i> Demo Login Quick Credentials:</div>
+          <div class="text-muted">Admin: <code>admin@carebridge.gov.in</code> / <code>Admin@123</code></div>
+          <div class="text-muted">Doctor: <code>doctor@aiims.edu</code> / <code>Doctor@123</code></div>
+          <div class="text-muted">Verifier: <code>verifier@carebridge.gov.in</code> / <code>Verifier@123</code></div>
+          <div class="text-muted">Patient: <code>patient1@gmail.com</code> / <code>Patient@123</code></div>
+          <div class="text-muted">Donor: <code>donor@gmail.com</code> / <code>Donor@123</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    let num1 = Math.floor(Math.random() * 9) + 1;
+    let num2 = Math.floor(Math.random() * 9) + 1;
+    let captchaSum = num1 + num2;
+    document.getElementById('captchaText').innerText = `${num1} + ${num2} = ?`;
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ans = parseInt(document.getElementById('captchaAnswer').value);
+      if (ans !== captchaSum) {
+        const alertBox = document.getElementById('loginAlert');
+        alertBox.innerText = 'Incorrect CAPTCHA answer. Please try again.';
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          setAuth(data.data);
+          const role = data.data.role;
+          if (role === 'ROLE_ADMIN' || role === 'ROLE_SUPER_ADMIN') window.location.href = 'admin-dashboard.html';
+          else if (role === 'ROLE_DOCTOR') window.location.href = 'doctor-dashboard.html';
+          else if (role === 'ROLE_VERIFICATION_OFFICER') window.location.href = 'verification-dashboard.html';
+          else if (role === 'ROLE_DONOR') window.location.href = 'donor-dashboard.html';
+          else window.location.href = 'patient-dashboard.html';
+        } else {
+          const alertBox = document.getElementById('loginAlert');
+          alertBox.innerText = data.message;
+          alertBox.style.display = 'block';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

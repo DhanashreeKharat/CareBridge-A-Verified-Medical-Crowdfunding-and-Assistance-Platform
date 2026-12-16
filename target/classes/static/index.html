@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareBridge — Secure Medical Assistance & Verified Donation Platform</title>
+  <meta name="description" content="CareBridge is a secure, anti-fraud medical assistance portal connecting verified patients in need with generous donors. Multi-level hospital and administrative verification enforced.">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/portal.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Official Top Bar -->
+  <div class="gov-top-bar">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div>
+        <i class="fas fa-shield-alt text-warning me-2"></i>
+        <span>Official Government-Style Secure Medical Assistance Portal</span>
+      </div>
+      <div>
+        <span class="me-3"><i class="fas fa-phone-alt me-1"></i> Helpline: 1800-11-CARE (2273)</span>
+        <span><i class="fas fa-envelope me-1"></i> support@carebridge.gov.in</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-carebridge sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <div class="brand-emblem">CB</div>
+        <div class="brand-text">
+          <h1>CAREBRIDGE</h1>
+          <p>Verified Medical Assistance Portal</p>
+        </div>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navContent">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="index.html"><i class="fas fa-home me-1"></i> Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="campaigns.html"><i class="fas fa-hand-holding-heart me-1"></i> Verified Cases</a></li>
+          <li class="nav-item"><a class="nav-link" href="track.html"><i class="fas fa-search-location me-1"></i> Track Case</a></li>
+          <li class="nav-item"><a class="nav-link" href="patient-dashboard.html"><i class="fas fa-file-medical me-1"></i> Apply for Help</a></li>
+        </ul>
+        <div id="userNavSection" class="d-flex align-items-center">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Portal Banner -->
+  <section class="hero-portal">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-7">
+          <span class="badge bg-warning text-dark px-3 py-2 fw-bold text-uppercase mb-3" style="letter-spacing:1px;">
+            <i class="fas fa-lock me-1"></i> Anti-Fraud Protected Platform
+          </span>
+          <h2>Direct Verified Help. Genuine Need. Maximum Transparency.</h2>
+          <p class="lead mb-4">
+            CareBridge protects donor generosity by enforcing strict multi-level medical, hospital, identity, and AI risk verification before any fundraising campaign is published.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="campaigns.html" class="btn btn-gov-gold btn-lg"><i class="fas fa-heart me-2"></i> Browse Verified Cases</a>
+            <a href="patient-dashboard.html" class="btn btn-gov-primary btn-lg" style="background:#ffffff; color:#0f2942 !important; border-color:#ffffff;"><i class="fas fa-plus-circle me-2"></i> Submit Patient Case</a>
+          </div>
+        </div>
+        <div class="col-lg-5 mt-4 mt-lg-0">
+          <!-- Quick Track Card -->
+          <div class="gov-card text-dark p-4 shadow-lg" style="border-top: 4px solid var(--cb-gold);">
+            <h4 class="fw-bold text-navy mb-3"><i class="fas fa-search me-2 text-primary"></i> Track Case Verification Status</h4>
+            <p class="text-muted fs-7 mb-3">Enter your unique Application ID (e.g. <code>MED-2026-IN-000124</code>) to view live stage progress.</p>
+            <form action="track.html" method="GET">
+              <div class="input-group mb-3">
+                <input type="text" name="case" class="form-control form-control-lg text-uppercase" placeholder="MED-2026-IN-XXXXXX" required>
+                <button class="btn btn-gov-primary px-4" type="submit"><i class="fas fa-arrow-right"></i></button>
+              </div>
+            </form>
+            <div class="d-flex justify-content-between text-muted fs-7">
+              <span><i class="fas fa-check-circle text-success me-1"></i> Medical Record Proof</span>
+              <span><i class="fas fa-check-circle text-success me-1"></i> Hospital Sign-Off</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Mandatory Notice Banner -->
+  <div class="container mt-4">
+    <div class="notice-banner shadow-sm">
+      <i class="fas fa-shield-halved"></i>
+      <div>
+        <h6 class="fw-bold mb-1" style="color: #0f2942;">Mandatory Anti-Fraud Directive</h6>
+        <p class="mb-0 fs-7 text-dark">
+          <strong>Registration ≠ Verification ≠ Approval ≠ Fundraising.</strong> Patients cannot collect funds immediately upon registration. All financial assistance requests are vetted by empaneled doctors, identity officers, and AI fraud systems prior to admin publishing.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Statistics Counter -->
+  <section class="py-5 bg-white border-bottom border-top">
+    <div class="container">
+      <div class="row text-center g-4">
+        <div class="col-md-3 col-6">
+          <div class="p-3">
+            <h2 class="display-6 fw-extrabold text-navy mb-1" id="statApproved">100%</h2>
+            <p class="text-muted fw-bold text-uppercase fs-7">Empaneled Hospitals</p>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="p-3">
+            <h2 class="display-6 fw-extrabold text-success mb-1" id="statCollected">₹4,42,000</h2>
+            <p class="text-muted fw-bold text-uppercase fs-7">Funds Raised</p>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="p-3">
+            <h2 class="display-6 fw-extrabold text-warning mb-1">0%</h2>
+            <p class="text-muted fw-bold text-uppercase fs-7">Unverified Cases Published</p>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="p-3">
+            <h2 class="display-6 fw-extrabold text-primary mb-1">310+</h2>
+            <p class="text-muted fw-bold text-uppercase fs-7">Verified Donors</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workflow Diagram Section -->
+  <section class="py-5 bg-slate">
+    <div class="container">
+      <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="badge bg-navy text-white px-3 py-2 fw-bold text-uppercase mb-2">5-Stage Verification Protocol</span>
+        <h3 class="fw-extrabold text-navy">How CareBridge Prevents Fraud</h3>
+        <p class="text-muted">Every case goes through a mandatory multi-layered verification chain before accepting donations.</p>
+      </div>
+
+      <div class="stepper-wrapper">
+        <div class="stepper-item completed">
+          <div class="step-counter"><i class="fas fa-id-card"></i></div>
+          <div class="step-name">1. Gov Identity Check</div>
+        </div>
+        <div class="stepper-item completed">
+          <div class="step-counter"><i class="fas fa-file-medical"></i></div>
+          <div class="step-name">2. Medical Proofs</div>
+        </div>
+        <div class="stepper-item completed">
+          <div class="step-counter"><i class="fas fa-user-md"></i></div>
+          <div class="step-name">3. Hospital Doctor Audit</div>
+        </div>
+        <div class="stepper-item active">
+          <div class="step-counter"><i class="fas fa-brain"></i></div>
+          <div class="step-name">4. AI Anomaly Risk Test</div>
+        </div>
+        <div class="stepper-item">
+          <div class="step-counter"><i class="fas fa-gavel"></i></div>
+          <div class="step-name">5. Admin Campaign Approval</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Verified Cases Showcase Grid -->
+  <section class="py-5">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h3 class="fw-bold text-navy mb-1"><i class="fas fa-check-circle text-success me-2"></i> Verified Active Medical Cases</h3>
+          <p class="text-muted mb-0">These cases have completed all medical, hospital, and fraud verification levels.</p>
+        </div>
+        <a href="campaigns.html" class="btn btn-gov-outline btn-sm">View All Verified Cases <i class="fas fa-arrow-right ms-1"></i></a>
+      </div>
+
+      <div class="row g-4" id="homeCampaignGrid">
+        <!-- Rendered dynamically from backend API -->
+        <div class="col-12 text-center py-4">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-muted mt-2">Loading verified cases...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Government Portal Footer -->
+  <footer class="gov-footer">
+    <div class="container">
+      <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+          <div class="d-flex align-items-center mb-3">
+            <div class="brand-emblem me-3" style="background:#ffffff; color:#0f2942; border-color:#d4af37;">CB</div>
+            <div>
+              <h5 class="mb-0 text-white">CAREBRIDGE</h5>
+              <small class="text-warning">Official Medical Assistance Platform</small>
+            </div>
+          </div>
+          <p class="fs-7 text-muted me-lg-4">
+            CareBridge is a national digital initiative designed to connect financially vulnerable patients with transparent donor funding through rigid hospital verification and AI risk scoring.
+          </p>
+        </div>
+        <div class="col-lg-3 col-6">
+          <h5>Platform Links</h5>
+          <ul class="list-unstyled fs-7">
+            <li class="mb-2"><a href="index.html">Home</a></li>
+            <li class="mb-2"><a href="campaigns.html">Verified Cases</a></li>
+            <li class="mb-2"><a href="track.html">Track Application</a></li>
+            <li class="mb-2"><a href="patient-dashboard.html">Apply for Assistance</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4 col-6">
+          <h5>Portals & Security</h5>
+          <ul class="list-unstyled fs-7">
+            <li class="mb-2"><a href="login.html">Doctor & Hospital Sign-In</a></li>
+            <li class="mb-2"><a href="login.html">Verification Officer Portal</a></li>
+            <li class="mb-2"><a href="login.html">Administrator Control Center</a></li>
+            <li class="mb-2"><a href="login.html">Donor Account Sign-In</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-top border-secondary pt-3 text-center fs-7">
+        <p class="mb-0">&copy; 2026 CareBridge Portal. All Rights Reserved. Built with Spring Boot 3 & AI Anomaly Detection.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', loadHomeCampaigns);
+
+    async function loadHomeCampaigns() {
+      try {
+        const res = await fetch('/api/campaigns');
+        const data = await res.json();
+        const grid = document.getElementById('homeCampaignGrid');
+        if (data.success && data.data.length > 0) {
+          grid.innerHTML = data.data.slice(0, 3).map(c => {
+            const app = c.application;
+            const pct = Math.min(Math.round((c.collectedAmount / c.requiredAmount) * 100), 100);
+            return `
+              <div class="col-lg-4 col-md-6">
+                <div class="gov-card">
+                  <div class="gov-card-header">
+                    <span class="badge-verified"><i class="fas fa-shield-check"></i> VERIFIED CASE</span>
+                    <small class="text-muted fw-bold">${app.caseNumber}</small>
+                  </div>
+                  <div class="gov-card-body">
+                    <h5 class="fw-bold text-navy mb-2">${app.diseaseName}</h5>
+                    <p class="fs-7 text-muted mb-3"><i class="fas fa-hospital me-1 text-primary"></i> ${app.hospital ? app.hospital.name : 'Empaneled Hospital'}</p>
+                    <p class="fs-7 text-dark mb-3 text-truncate-2" style="height: 42px; overflow:hidden;">${app.patientStory || app.diagnosisDetails}</p>
+                    
+                    <div class="mb-2 d-flex justify-content-between fs-7 fw-bold">
+                      <span class="text-success">Raised: ${formatINR(c.collectedAmount)}</span>
+                      <span class="text-navy">Goal: ${formatINR(c.requiredAmount)}</span>
+                    </div>
+                    <div class="progress progress-gov mb-3">
+                      <div class="progress-bar progress-bar-gov" style="width: ${pct}%"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span class="fs-7 text-muted fw-semibold"><i class="fas fa-users me-1"></i> ${c.donorCount} Donors</span>
+                      <a href="campaign-detail.html?id=${c.id}" class="btn btn-gov-gold btn-sm"><i class="fas fa-hand-holding-heart me-1"></i> View & Donate</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          grid.innerHTML = `<div class="col-12 text-center text-muted py-4">No published verified campaigns found.</div>`;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
